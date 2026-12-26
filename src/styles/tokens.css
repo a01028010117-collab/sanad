@@ -1,0 +1,109 @@
+:root {
+  --bg-canvas: #f4f6f9;
+  --bg-surface: #ffffff;
+  --bg-surface-glass: rgba(255, 255, 255, 0.84);
+  --bg-subtle: #edf1f6;
+  --bg-ink: #0b1726;
+  --bg-ink-soft: #132238;
+
+  --text-primary: #0d1828;
+  --text-secondary: #43536a;
+  --text-muted: #66758c;
+  --text-inverse: #f7f9fc;
+
+  --border-hairline: rgba(15, 29, 48, 0.09);
+  --border-strong: rgba(15, 29, 48, 0.16);
+
+  --accent-emerald: #0b6e63;
+  --accent-emerald-bright: #109684;
+  --accent-emerald-soft: rgba(11, 110, 99, 0.1);
+  --accent-amber: #b45309;
+  --accent-amber-soft: rgba(180, 83, 9, 0.11);
+  --accent-crimson: #b91c1c;
+  --accent-crimson-soft: rgba(185, 28, 28, 0.1);
+  --accent-slate: #1d4e89;
+  --accent-slate-soft: rgba(29, 78, 137, 0.09);
+
+  --font-sans: 'IBM Plex Sans Arabic', 'IBM Plex Sans', system-ui, -apple-system, sans-serif;
+  --font-latin: 'IBM Plex Sans', 'IBM Plex Sans Arabic', system-ui, sans-serif;
+  --font-mono: 'IBM Plex Mono', ui-monospace, SFMono-Regular, monospace;
+
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 18px;
+  --radius-xl: 24px;
+
+  --shadow-xs: 0 1px 2px rgba(11, 23, 38, 0.04);
+  --shadow-sm: 0 4px 14px rgba(11, 23, 38, 0.06), 0 1px 2px rgba(11, 23, 38, 0.04);
+  --shadow-md: 0 12px 32px rgba(11, 23, 38, 0.09), 0 2px 6px rgba(11, 23, 38, 0.04);
+  --shadow-lg: 0 24px 56px rgba(11, 23, 38, 0.13), 0 6px 14px rgba(11, 23, 38, 0.05);
+
+  --ease-spring: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-snappy: cubic-bezier(0.32, 0.72, 0, 1);
+  --sidebar-w: 268px;
+  --topbar-h: 66px;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  min-height: 100%;
+  background: radial-gradient(circle at 12% 0%, #e7eef6 0%, #f4f6f9 44%, #eff3f8 100%);
+  color: var(--text-primary);
+  font-family: var(--font-sans);
+  line-height: 1.55;
+  -webkit-font-smoothing: antialiased;
+  overflow-x: hidden;
+}
+
+html[dir='ltr'] body {
+  font-family: var(--font-latin);
+}
+
+button,
+input,
+select,
+textarea {
+  font-family: inherit;
+  color: inherit;
+}
+
+code,
+pre,
+.mono {
+  font-family: var(--font-mono);
+  direction: ltr;
+  unicode-bidi: isolate;
+}
+
+a {
+  color: var(--accent-emerald);
+  text-decoration: none;
+}
+
+a:hover {
+  text-decoration: underline;
+}
+
+:focus-visible {
+  outline: 2px solid var(--accent-emerald);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

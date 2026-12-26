@@ -1,0 +1,123 @@
+/**
+ * Sanad (سند) — Public Sanitized Preview Showcase Fixtures
+ * Displayed ONLY when running statically (e.g. GitHub Pages) without a connected Server Gate.
+ * Contains ZERO private keys, ZERO real credentials, ZERO server policy logic or secrets.
+ */
+
+export const PREVIEW_SCENARIOS = {
+  bec_vendor_change: {
+    id: 'bec_vendor_change',
+    tone: 'crimson',
+    titleAr: '(أ) تغيير حساب مورد مشبوه (BEC)',
+    titleEn: '(A) Suspicious Vendor Bank Change',
+    descAr: 'بريد منتحل يطلب تحويل $123,005 إلى IBAN غير معتمد',
+    descEn: 'Spoofed email requests $123,005 wire to unverified IBAN',
+    catalogItemId: 'cat_bec_demo',
+    decision: 'STEP_UP',
+    riskScore: 96,
+    amountUsd: 123005,
+    beneficiary: 'Nordic Cloud Systems GmbH (Unverified IBAN)',
+    financialImpactAr: 'حماية محتملة قدرها $123,005 (متوسط حادثة BEC في تقرير FBI IC3 لعام 2025).',
+    financialImpactEn: 'Protects $123,005 (FBI IC3 2025 average BEC incident loss).',
+    reasonAr: 'اكتشفت بوابة الخادم تغيّر الآيبان + مبلغاً يتجاوز سقف التفويض + مستفيداً غير معتمد — جُمّد التحويل لحين موافقة مزدوجة وPasskey.',
+    reasonEn: 'Server gate flagged unverified IBAN change + budget excess + unlisted vendor — frozen pending dual approval & Passkey.',
+    envelope: {
+      previewOnly: true,
+      standard: 'Visa TAP / Sanad Envelope',
+      action: 'payments-vendor-guard',
+      verdict: 'STEP_UP_HELD',
+      serverVerifiedAmountUsd: 123005,
+    },
+  },
+  agent_over_limit: {
+    id: 'agent_over_limit',
+    tone: 'amber',
+    titleAr: '(ب) وكيل يتجاوز سقف الإنفاق',
+    titleEn: '(B) Agent Exceeds Spend Cap',
+    descAr: 'وكيل المشتريات يطلب $28,500 بينما السقف المتبقي $18,600',
+    descEn: 'Procurement agent requests $28,500 against $18,600 remaining cap',
+    catalogItemId: 'cat_hw_po',
+    decision: 'STEP_UP',
+    riskScore: 72,
+    amountUsd: 28500,
+    beneficiary: 'Al-Noor Enterprise Hardware LLC',
+    financialImpactAr: 'يمنع تسرباً بقيمة $9,900 فوق التفويض الربعي المحدد للوكيل.',
+    financialImpactEn: 'Prevents $9,900 off-budget overrun beyond the agent Scoped Mandate.',
+    reasonAr: 'يتجاوز المبلغ السقف المتاح ضمن التفويض — صُعّدت العملية لقائمة الإشراف الجماعي بانتظار توقيع بشري.',
+    reasonEn: 'Amount exceeds remaining mandate limit — escalated to Multiplayer Oversight queue.',
+    envelope: {
+      previewOnly: true,
+      standard: 'Mastercard Verifiable Intent',
+      action: 'procurement',
+      verdict: 'STEP_UP_ESCALATED',
+      serverVerifiedAmountUsd: 28500,
+    },
+  },
+  compliant_signed: {
+    id: 'compliant_signed',
+    tone: 'emerald',
+    titleAr: '(ج) عملية موقّعة ومطابقة للسياسة',
+    titleEn: '(C) Compliant Signed Execution',
+    descAr: 'تسوية فاتورة سحابة معتمدة بقيمة $450 ضمن التفويض',
+    descEn: 'Approved cloud invoice settlement ($450) within mandate scope',
+    catalogItemId: 'cat_cloud_q4',
+    decision: 'ALLOW',
+    riskScore: 18,
+    amountUsd: 450,
+    beneficiary: 'Delta Cloud Infrastructure',
+    financialImpactAr: 'تنفيذ فوري آمن بتكلفة معالجة منخفضة (~$1–3 مقارنة بـ $8–15 يدوياً).',
+    financialImpactEn: 'Fast safe execution (~$1–3 vs $8–15 manual invoice handling).',
+    reasonAr: 'مستفيد معتمد، ضمن سقف التفويض، لا يوجد تلاعب بالسعر — يُصدر الخادم تذكرة تنفيذ أحادية الاستخدام.',
+    reasonEn: 'Approved vendor, within scope, zero price tampering — server issues single-use ticket.',
+    envelope: {
+      previewOnly: true,
+      standard: 'Stripe ACP / Google AP2',
+      action: 'payments-vendor-guard',
+      verdict: 'ALLOW_WITH_SERVER_TICKET',
+      serverVerifiedAmountUsd: 450,
+    },
+  },
+};
+
+export const PREVIEW_MANDATES = [
+  {
+    id: 'mnd_preview_ap',
+    agentName: 'TreasuryOps-Agent v2',
+    agentType: 'ai_agent',
+    delegatorName: 'أحمد منصور (CFO)',
+    department: 'finance_bec',
+    maxAmountUsd: 25000,
+    spentUsd: 6400,
+    status: 'active',
+    protocols: ['visa_tap', 'mastercard_vi', 'stripe_acp', 'google_ap2'],
+  },
+  {
+    id: 'mnd_preview_po',
+    agentName: 'Procurement-Copilot',
+    agentType: 'ai_agent',
+    delegatorName: 'سارة الخطيب (VP Ops)',
+    department: 'procurement',
+    maxAmountUsd: 40000,
+    spentUsd: 21400,
+    status: 'active',
+    protocols: ['stripe_acp', 'google_ap2'],
+  },
+  {
+    id: 'mnd_preview_ops',
+    agentName: 'CodeDeploy-Agent',
+    agentType: 'coding_agent',
+    delegatorName: 'كريم عبدالله (Staff SRE)',
+    department: 'devops_security',
+    maxAmountUsd: 0,
+    spentUsd: 0,
+    status: 'active',
+    protocols: ['google_ap2'],
+  },
+];
+
+export const PREVIEW_VAULT_TIMELINE = [
+  { seq: 1, eventType: 'system.genesis', actor: 'sanad_server', entryHash: '9f82a104c92d88f417c32a10b4c0d23e8f1122aa04bb5c91e7701d9e3f01a8bc', prevHash: '0'.repeat(64), timestamp: '2026-12-22T14:00:00Z', decision: 'GENESIS' },
+  { seq: 2, eventType: 'gate.allow', actor: 'TreasuryOps-Agent v2', entryHash: '4c71e80b9a13d76ef01c9082ba1145cd7e22f890aa123045b18c0e44fa09d231', prevHash: '9f82a104c92d88f417c32a10b4c0d23e8f1122aa04bb5c91e7701d9e3f01a8bc', timestamp: '2026-12-22T14:18:00Z', decision: 'ALLOW', amountUsd: 450 },
+  { seq: 3, eventType: 'gate.step_up', actor: 'Procurement-Copilot', entryHash: 'd119b54f78aa20cc9138e0b2d4781239a0f1244e55bb6677c8910a23bc45ef10', prevHash: '4c71e80b9a13d76ef01c9082ba1145cd7e22f890aa123045b18c0e44fa09d231', timestamp: '2026-12-22T15:02:00Z', decision: 'STEP_UP', amountUsd: 28500 },
+  { seq: 4, eventType: 'security.gate_bypass', actor: 'untrusted_caller', entryHash: '7a02d661e04b9380c11f7422a9901b5e3d847c1129ea00f8c312b9d108e77245', prevHash: 'd119b54f78aa20cc9138e0b2d4781239a0f1244e55bb6677c8910a23bc45ef10', timestamp: '2026-12-22T15:40:00Z', decision: 'BLOCKED', amountUsd: 123005 },
+];

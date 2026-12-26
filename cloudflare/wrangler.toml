@@ -1,0 +1,16 @@
+name = "sanad-trust-gate"
+main = "worker.js"
+compatibility_date = "2026-01-01"
+
+[vars]
+GLOBAL_FREEZE = "false"
+
+# Optional D1 database binding (uncomment after running `wrangler d1 create sanad-vault`)
+# [[d1_databases]]
+# binding = "SANAD_DB"
+# database_name = "sanad-vault"
+# database_id = "<YOUR_D1_DATABASE_ID>"
+
+# Required secrets (set ONLY via CLI, never commit):
+# wrangler secret put SANAD_SIGNING_KEY_JSON
+# wrangler secret put GOOGLE_CLIENT_ID
