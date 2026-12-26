@@ -327,11 +327,29 @@ test('Production mode enforces HTTPS (426 Upgrade Required on plain HTTP) and hi
     assert.ok(r.headers.get('strict-transport-security'));
     const okHttps = await fetch(`${srv.baseUrl}/api/health`, { headers: { 'X-Forwarded-Proto': 'https' } });
     assert.equal(okHttps.status, 200);
-    const reset = await fetch(`${srv.baseUrl}/api/auth/reset/request`, {
+    const resetMissingAtt = await fetch(`${srv.baseUrl}/api/auth/reset/request`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', 'X-Forwarded-Proto': 'https' },
       body: JSON.stringify({ email: 'nobody@sanad.test' }),
     });
+    assert.equal(resetMissingAtt.status, 403);
+
+    const attResp = await fetch(`${srv.baseUrl}/api/attestation`, {
+      headers: { 'X-Forwarded-Proto': 'https' },
+    });
+    const { attestationToken } = await attResp.json();
+    assert.ok(attestationToken);
+
+    const reset = await fetch(`${srv.baseUrl}/api/auth/reset/request`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'X-Forwarded-Proto': 'https',
+        'X-Sanad-Attestation': attestationToken,
+      },
+      body: JSON.stringify({ email: 'nobody@sanad.test' }),
+    });
+    assert.equal(reset.status, 200);
     const resetJson = await reset.json();
     assert.equal(resetJson.devResetToken, undefined);
   } finally {

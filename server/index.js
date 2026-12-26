@@ -113,7 +113,7 @@ export async function createSanadServer(options = {}) {
       : ['http://127.0.0.1:5173', 'http://localhost:5173', 'http://127.0.0.1:8787', 'http://localhost:8787', 'http://127.0.0.1:4173', 'http://localhost:4173'])
   );
   const enforceHttps = options.enforceHttps ?? isProd;
-  const requireAttestation = options.requireAttestation ?? false;
+  const requireAttestation = options.requireAttestation ?? isProd;
   const googleClientId = options.googleClientId ?? (process.env.GOOGLE_CLIENT_ID || '');
   const googleVerifier = options.googleVerifier || verifyGoogleIdToken;
   const staticDir = options.staticDir ?? DIST_DIR;
@@ -144,40 +144,61 @@ export async function createSanadServer(options = {}) {
     }
   }
 
-  // --- Vault & Security Event Helpers ---
+  // --- Vault & Security Event Helpers (in-process mutex + SQLite BEGIN IMMEDIATE CAS retry) ---
   let vaultWriteQueue = Promise.resolve();
   function appendVault(eventType, actor, payload) {
     const task = vaultWriteQueue.then(async () => {
-      const head = db.prepare('SELECT seq, entry_hash FROM audit_vault ORDER BY seq DESC LIMIT 1').get();
-      const nextSeq = head ? head.seq + 1 : 1;
-      const prevHash = head ? head.entry_hash : GENESIS_HASH;
-      const entry = await createVaultEntry({
-        seq: nextSeq,
-        prevHash,
-        eventType,
-        payload,
-        actor,
-        keyPair: secrets.signingKeyPair,
-      });
-      db.prepare(`
-        INSERT INTO audit_vault (
-          seq, prev_hash, event_type, actor, payload_json, timestamp,
-          entry_hash, algorithm, key_id, signature_b64, public_key_jwk_json
-        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
-      `).run(
-        entry.seq,
-        entry.prevHash,
-        entry.eventType,
-        entry.actor,
-        JSON.stringify(entry.payload),
-        entry.timestamp,
-        entry.entryHash,
-        entry.algorithm,
-        entry.keyId,
-        entry.signatureB64,
-        JSON.stringify(entry.publicKeyJwk)
-      );
-      return entry;
+      for (let attempt = 0; attempt < 6; attempt += 1) {
+        const head = db.prepare('SELECT seq, entry_hash FROM audit_vault ORDER BY seq DESC LIMIT 1').get();
+        const nextSeq = head ? head.seq + 1 : 1;
+        const prevHash = head ? head.entry_hash : GENESIS_HASH;
+        const entry = await createVaultEntry({
+          seq: nextSeq,
+          prevHash,
+          eventType,
+          payload,
+          actor,
+          keyPair: secrets.signingKeyPair,
+        });
+        try {
+          db.exec('BEGIN IMMEDIATE');
+          const curHead = db.prepare('SELECT seq, entry_hash FROM audit_vault ORDER BY seq DESC LIMIT 1').get();
+          const curHash = curHead ? curHead.entry_hash : GENESIS_HASH;
+          const curSeq = curHead ? curHead.seq + 1 : 1;
+          if (curSeq !== nextSeq || curHash !== prevHash) {
+            db.exec('ROLLBACK');
+            continue;
+          }
+          db.prepare(`
+            INSERT INTO audit_vault (
+              seq, prev_hash, event_type, actor, payload_json, timestamp,
+              entry_hash, algorithm, key_id, signature_b64, public_key_jwk_json
+            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+          `).run(
+            entry.seq,
+            entry.prevHash,
+            entry.eventType,
+            entry.actor,
+            JSON.stringify(entry.payload),
+            entry.timestamp,
+            entry.entryHash,
+            entry.algorithm,
+            entry.keyId,
+            entry.signatureB64,
+            JSON.stringify(entry.publicKeyJwk)
+          );
+          db.exec('COMMIT');
+          return entry;
+        } catch (err) {
+          try {
+            db.exec('ROLLBACK');
+          } catch {
+            // ignore rollback error when no active txn
+          }
+          if (attempt === 5) throw err;
+        }
+      }
+      throw new Error('Failed to append audit_vault entry after concurrency retries');
     });
     vaultWriteQueue = task.catch(() => {});
     return task;
