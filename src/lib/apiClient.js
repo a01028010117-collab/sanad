@@ -82,6 +82,10 @@ export class SanadApiClient {
   }
 
   async probeHealth() {
+    const base = getConfiguredApiBase();
+    if (!base && typeof window !== 'undefined' && /\.github\.io$/i.test(window.location.hostname)) {
+      return { live: false, info: null };
+    }
     const res = await this.request('/api/health', { timeoutMs: 2500 });
     if (res.ok && res.data && res.data.service === 'sanad-proof-of-intent-gate') {
       const att = await this.request('/api/attestation', { timeoutMs: 2500 });
